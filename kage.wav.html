@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kage.wav · Team AEGIS</title>
+<meta name="description" content="Kage.wav: password, encoding, hashing, header and log tools that run entirely in your browser. By Team AEGIS.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F6F3; --card:#FFFFFF; --ink:#111315; --line:#E2E2DC; --line-strong:#C9C9C1;
+  --accent:#1D4ED8; --accent-tint:#EEF3FE; --muted:#5B5F63; --soft:#EFEFEA;
+  --head:'Space Grotesk','Inter',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--body)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--head);font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.2}
+p{margin:0}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* header */
+.site{border-bottom:1px solid var(--line);background:var(--bg)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.logo{width:48px;height:48px;object-fit:cover;display:block;border-radius:6px;border:1px solid var(--line)}
+.logo-fallback{width:48px;height:48px;border:1px solid var(--ink);border-radius:6px;display:grid;place-items:center;font:600 18px var(--head)}
+.logo-fallback[hidden]{display:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-text strong{font:600 18px var(--head);letter-spacing:-.01em}
+.brand-text span{font:400 12px var(--mono);color:var(--muted)}
+.nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nav a{color:var(--muted);font-size:13.5px;padding:6px 10px;border-radius:6px;transition:color .12s,background .12s}
+.nav a:hover{color:var(--ink);background:var(--soft);text-decoration:none}
+
+/* sections */
+section{scroll-margin-top:16px}
+.hero{padding:64px 0 8px}
+.hero h1{font-size:44px;letter-spacing:-.025em}
+.hero .tag{font:400 13px var(--mono);color:var(--muted);margin-bottom:14px;display:block}
+.hero p.lead{margin-top:16px;max-width:62ch;font-size:17px;color:#2B2E31}
+.facts{margin-top:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.fact{padding:20px 22px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0;padding-left:0}
+.fact h3{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.fact p{font-size:14.5px;color:#2B2E31}
+.rule{margin-top:20px;font-size:13.5px;color:var(--muted)}
+.toc{margin-top:40px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.toc a{display:block;padding:14px 14px 16px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);transition:border-color .12s}
+.toc a:hover{border-color:var(--ink);text-decoration:none}
+.toc .n{font:400 12px var(--mono);color:var(--accent)}
+.toc strong{display:block;font:600 15px var(--head);margin:6px 0 2px}
+.toc span.d{font-size:12.5px;color:var(--muted);line-height:1.4;display:block}
+
+.tool{margin-top:80px}
+.tool-head{margin-bottom:20px;max-width:68ch}
+.tool-head .idx{font-size:12px;color:var(--accent);display:block;margin-bottom:8px}
+.tool-head h2{font-size:28px}
+.tool-head p{margin-top:8px;color:var(--muted)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px}
+.card + .card{margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.grow{flex:1 1 220px;min-width:0}
+.field-label{display:block;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.err{font:400 13px var(--mono);color:var(--ink);min-height:20px;margin-top:8px}
+.err:not(:empty)::before{content:"! ";color:var(--accent);font-weight:500}
+
+input[type=text],input[type=password],input[type=number],textarea,select{
+  width:100%;font:400 14px/1.5 var(--mono);color:var(--ink);background:#fff;
+  border:1px solid var(--line);border-radius:6px;padding:10px 12px;transition:border-color .12s}
+input[type=number]{width:96px}
+textarea{resize:vertical;min-height:120px}
+input:hover,textarea:hover,select:hover{border-color:var(--line-strong)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none}
+input:focus-visible,textarea:focus-visible{outline:none}
+::placeholder{color:#9A9D9F}
+textarea[readonly]{background:#FBFBF9}
+
+.btn{font:500 13px var(--body);padding:9px 13px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:6px;cursor:pointer;transition:border-color .12s,background .12s,color .12s;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1A44BD;border-color:#1A44BD}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.copy{min-width:74px}
+.btn.done{border-color:var(--accent);color:var(--accent)}
+.btn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:inline-flex}
+.seg .btn{border-radius:0;margin-left:-1px}
+.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg .btn:last-child{border-radius:0 6px 6px 0}
+.seg .btn:hover{position:relative;z-index:1}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs [role=tab]{font:500 14px var(--body);background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;margin-bottom:-1px;color:var(--muted);cursor:pointer;transition:color .12s,border-color .12s}
+.tabs [role=tab]:hover{color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+[role=tabpanel][hidden]{display:none}
+
+/* password */
+.meter-row{margin-top:22px;display:flex;align-items:center;gap:16px}
+.meter{flex:1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .18s ease}
+.meter-label{display:flex;gap:12px;align-items:baseline;min-width:230px;justify-content:flex-end}
+.meter-label strong{font:600 16px var(--head)}
+.meter-label span{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{font:400 12px var(--mono);padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);transition:all .12s}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-tint)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:22px;border:1px solid var(--line);border-radius:6px}
+.stat{padding:12px 14px;border-left:1px solid var(--line);border-top:1px solid var(--line);margin:-1px 0 0 -1px}
+.stat dt{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.stat dd{margin:4px 0 0;font:500 16px var(--mono)}
+.stats{overflow:hidden}
+.notes{list-style:none;margin:20px 0 0;padding:0}
+.notes li{display:flex;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
+.notes li:first-child{border-top:0}
+.notes li::before{content:"—";font-family:var(--mono);color:var(--muted)}
+.notes li.warn::before{content:"!";color:var(--accent);font-weight:600}
+.notes li.ok{color:var(--muted)}
+
+/* hash */
+.drop{border:1px dashed var(--line-strong);border-radius:8px;padding:34px 16px;text-align:center;cursor:pointer;color:var(--muted);transition:border-color .12s,background .12s;background:#FBFBF9}
+.drop:hover,.drop.drag{border-color:var(--accent);background:var(--accent-tint);color:var(--ink)}
+.drop strong{color:var(--ink);font-weight:500}
+.drop small{display:block;margin-top:4px;font:400 12px var(--mono)}
+.hash-rows{margin-top:22px;border-top:1px solid var(--line)}
+.hash-row{display:grid;grid-template-columns:86px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hash-row .k{font:500 12px var(--mono);color:var(--muted)}
+.hash-row code{font:400 13px/1.4 var(--mono);word-break:break-all}
+.src{font:400 12px var(--mono);color:var(--muted);margin-top:14px;min-height:18px}
+
+/* audit */
+.fields{display:grid;gap:14px}
+.sub-sum summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:4px 0}
+.sub-sum summary:hover{color:var(--ink)}
+.sub-sum[open] summary{margin-bottom:8px}
+.result{margin-top:24px}
+.summary{font-size:13px;padding-bottom:12px;border-bottom:1px solid var(--ink);margin-bottom:0}
+.findings{list-style:none;margin:0;padding:0}
+.finding{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sev{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border:1px solid;border-radius:3px;height:max-content;text-align:center}
+.sev-high .sev{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sev-medium .sev{border-color:var(--ink);color:var(--ink)}
+.sev-low .sev{color:var(--muted);border-color:var(--line-strong)}
+.sev-info .sev{color:var(--accent);border-color:#BFD0F7}
+.finding strong{font-weight:600;font-size:14.5px;word-break:break-word}
+.finding p{font-size:14px;color:#3A3D40;margin-top:3px}
+.finding p.fix{font:400 12.5px/1.5 var(--mono);color:var(--muted);margin-top:6px;word-break:break-word}
+.passed{margin-top:14px}
+.passed summary{cursor:pointer;font-size:13.5px;color:var(--muted)}
+.passed ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.passed li{margin:2px 0;word-break:break-word}
+.skipnote{margin-top:10px;font-size:13px;color:var(--muted)}
+.tbl-wrap{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font:400 12.5px var(--mono);min-width:720px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.05em;background:#FBFBF9}
+tr:last-child td{border-bottom:0}
+td.fl{white-space:normal;min-width:160px}
+.thr{display:flex;gap:18px;flex-wrap:wrap;align-items:end}
+.thr label{font:500 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:6px}
+
+/* cheat sheet */
+.cs-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.cs-tools input{max-width:260px;margin-left:auto}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cs-card{text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px 16px;cursor:pointer;transition:border-color .12s,background .12s;display:block;width:100%}
+.cs-card:hover,.cs-card:focus-visible{border-color:var(--ink)}
+.cs-card .cat{font:400 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cs-card h3{font-size:19px;margin:6px 0 4px}
+.cs-card h3.m{font-family:var(--mono);font-weight:500;font-size:19px;letter-spacing:-.02em}
+.cs-card h3 .sub{display:block;font:500 13px var(--body);color:var(--muted);margin-top:2px;letter-spacing:0}
+.cs-card p{font-size:13.5px;color:#3A3D40;line-height:1.45}
+.cs-empty{padding:30px 0;color:var(--muted);font-size:14px}
+.pop{position:fixed;left:0;top:0;width:340px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line-strong);border-radius:8px;
+  box-shadow:0 8px 24px rgba(17,19,21,.10);padding:18px 18px 16px;z-index:50;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .12s ease,visibility .12s}
+.pop.show{opacity:1;visibility:visible}
+.pop .eyebrow{font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:6px}
+.pop h3{font-size:20px}
+.pop h3 .sub{font:500 14px var(--body);color:var(--muted)}
+.pop .short{margin-top:8px;font-size:14px;color:#2B2E31}
+.pop h4{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 3px}
+.pop p.t{font-size:13.5px;line-height:1.5}
+.pop-close{display:none;position:absolute;top:8px;right:10px;border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
+.pop-close:hover{color:var(--ink)}
+.pop.sheet{left:16px;right:16px;top:auto;bottom:16px;width:auto;max-width:520px;margin:0 auto;max-height:78vh;overflow:auto;pointer-events:auto;padding-right:44px}
+.pop.sheet .pop-close{display:block}
+#scrim{position:fixed;inset:0;background:rgba(17,19,21,.35);opacity:0;visibility:hidden;transition:opacity .12s,visibility .12s;z-index:40}
+#scrim.show{opacity:1;visibility:visible}
+
+/* footer */
+footer{margin-top:96px;border-top:1px solid var(--line);padding:32px 0 48px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.foot p{font-size:14px}
+.foot .small{font-size:12.5px;color:var(--muted);margin-top:6px;max-width:56ch}
+.contact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:400 13.5px var(--mono)}
+
+@media (max-width:860px){
+  .toc{grid-template-columns:repeat(2,1fr)}
+  .facts{grid-template-columns:1fr}
+  .fact{border-left:0;padding:16px 0 4px;border-top:1px solid var(--line)}
+  .fact:first-child{border-top:0}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .bar{flex-direction:column;align-items:flex-start;gap:10px}
+  .nav{justify-content:flex-start;margin-left:-10px}
+  .hero{padding-top:40px}
+  .hero h1{font-size:34px}
+  .tool{margin-top:60px}
+  .card{padding:18px}
+  .meter-row{flex-direction:column;align-items:stretch;gap:8px}
+  .meter-label{justify-content:space-between;min-width:0}
+  .hash-row{grid-template-columns:1fr auto}
+  .hash-row .k{grid-column:1/-1}
+  .finding{grid-template-columns:1fr;gap:6px}
+  .sev{width:max-content}
+  .cs-tools input{max-width:none;margin-left:0;width:100%}
+  .toc{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Kage.wav home">
+      <img class="logo" src="data:image/jpeg;base64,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" alt="Team AEGIS Kage.wav logo" width="48" height="48"
+           onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <span class="logo-fallback" hidden aria-hidden="true">K</span>
+      <span class="brand-text"><strong>Kage.wav</strong><span>Team AEGIS</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#password">Password</a>
+      <a href="#encode">Encode</a>
+      <a href="#hash">Hash</a>
+      <a href="#audit">Audit</a>
+      <a href="#cheatsheet">Cheat sheet</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <noscript><p class="card" style="margin-top:24px">These tools need JavaScript. Nothing is sent anywhere either way.</p></noscript>
+
+  <section class="hero" id="overview">
+    <span class="tag">Team AEGIS</span>
+    <h1>Kage.wav</h1>
+    <p class="lead">A small set of security tools for learning and for checking your own systems: test a password, convert data, hash a file, review HTTP headers and auth logs, and look up the basics.</p>
+
+    <div class="facts">
+      <div class="fact">
+        <h3>100% client-side</h3>
+        <p>Everything runs as JavaScript inside your browser tab. Text you type and files you select are processed on your own device.</p>
+      </div>
+      <div class="fact">
+        <h3>No backend</h3>
+        <p>There is no server behind this page that receives or stores your inputs, and nothing is saved between visits.</p>
+      </div>
+      <div class="fact">
+        <h3>Check it yourself</h3>
+        <p>Open your browser's developer tools, go to the Network tab, and use a tool. You won't see your input leave. The only outside request is for web fonts; offline, the page falls back to system fonts.</p>
+      </div>
+    </div>
+    <p class="rule">Only audit systems and logs that you own or are authorized to review.</p>
+
+    <div class="toc">
+      <a href="#password"><span class="n mono">01</span><strong>Password lab</strong><span class="d">Entropy, patterns, crack-time estimate</span></a>
+      <a href="#encode"><span class="n mono">02</span><strong>Encoder / decoder</strong><span class="d">Base64, URL, Hex</span></a>
+      <a href="#hash"><span class="n mono">03</span><strong>Hash generator</strong><span class="d">SHA-256 and SHA-1 for text and files</span></a>
+      <a href="#audit"><span class="n mono">04</span><strong>Security &amp; log audit</strong><span class="d">Headers, CSP, cookies, CORS, auth logs</span></a>
+      <a href="#cheatsheet"><span class="n mono">05</span><strong>Cheat sheet</strong><span class="d">Ports, OWASP, good habits</span></a>
+    </div>
+  </section>
+
+  <!-- 01 PASSWORD -->
+  <section class="tool" id="password">
+    <div class="tool-head">
+      <span class="idx mono">01</span>
+      <h2>Password complexity &amp; entropy</h2>
+      <p>Scores what a guesser would actually face, not just length. Repeated characters, sequences like <span class="mono">abc</span> or <span class="mono">4321</span>, keyboard runs, and common passwords all lower the result.</p>
+    </div>
+    <div class="card">
+      <label class="field-label" for="pw-input">Password to test</label>
+      <div class="row">
+        <input id="pw-input" class="grow" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type or paste a password">
+        <button class="btn" id="pw-toggle" type="button" aria-pressed="false">Show</button>
+      </div>
+      <p class="hint">Analyzed in this tab only. As a habit, test passwords that are similar to yours, not the real one.</p>
+
+      <div class="meter-row">
+        <div class="meter" id="pw-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Password strength"><i></i></div>
+        <div class="meter-label"><strong id="pw-label">Enter a password</strong><span class="mono" id="pw-bits"></span></div>
+      </div>
+      <div class="chips" id="pw-classes" aria-label="Character classes used">
+        <span class="chip" data-k="lower">a–z</span>
+        <span class="chip" data-k="upper">A–Z</span>
+        <span class="chip" data-k="digit">0–9</span>
+        <span class="chip" data-k="symbol">symbols</span>
+        <span class="chip" data-k="other">other unicode</span>
+      </div>
+      <dl class="stats" id="pw-stats"></dl>
+      <ul class="notes" id="pw-notes" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <!-- 02 ENCODE -->
+  <section class="tool" id="encode">
+    <div class="tool-head">
+      <span class="idx mono">02</span>
+      <h2>Encoder / decoder</h2>
+      <p>Base64, URL and Hex. Output updates as you type. Text is handled as UTF-8.</p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div class="row" style="align-items:center">
+          <div class="seg" role="group" aria-label="Format" id="enc-fmt">
+            <button class="btn" type="button" data-fmt="b64" aria-pressed="true">Base64</button>
+            <button class="btn" type="button" data-fmt="url" aria-pressed="false">URL</button>
+            <button class="btn" type="button" data-fmt="hex" aria-pressed="false">Hex</button>
+          </div>
+          <div class="seg" role="group" aria-label="Direction" id="enc-mode">
+            <button class="btn" type="button" data-mode="enc" aria-pressed="true">Encode</button>
+            <button class="btn" type="button" data-mode="dec" aria-pressed="false">Decode</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" type="button" id="enc-swap" title="Move output to input and flip direction">Swap</button>
+          <button class="btn" type="button" id="enc-clear">Clear</button>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div>
+          <label class="field-label" for="enc-in">Input</label>
+          <textarea id="enc-in" spellcheck="false" placeholder="Text to encode"></textarea>
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+            <label class="field-label" for="enc-out" style="margin:0">Output</label>
+            <button class="btn sm copy" type="button" id="enc-copy">Copy</button>
+          </div>
+          <textarea id="enc-out" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="err" id="enc-err" role="status"></div>
+      <p class="hint" id="enc-hint"></p>
+    </div>
+  </section>
+
+  <!-- 03 HASH -->
+  <section class="tool" id="hash">
+    <div class="tool-head">
+      <span class="idx mono">03</span>
+      <h2>Hash generator</h2>
+      <p>SHA-256 and SHA-1 through the browser's Web Crypto API. Files are read into memory on your device and never uploaded. Prefer SHA-256: SHA-1 is broken for collision resistance and is shown for compatibility only.</p>
+    </div>
+    <div class="card" id="hash-card">
+      <div class="tabs" role="tablist" aria-label="Hash source" id="hash-tabs">
+        <button role="tab" id="ht-text" aria-controls="hp-text" aria-selected="true">Text</button>
+        <button role="tab" id="ht-file" aria-controls="hp-file" aria-selected="false" tabindex="-1">File</button>
+      </div>
+      <div role="tabpanel" id="hp-text" aria-labelledby="ht-text">
+        <label class="field-label" for="hash-text">Text</label>
+        <textarea id="hash-text" spellcheck="false" placeholder="Type or paste text to hash"></textarea>
+      </div>
+      <div role="tabpanel" id="hp-file" aria-labelledby="ht-file" hidden>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to hash, or drop one here">
+          <strong id="drop-title">Drop a file here, or click to choose</strong>
+          <small id="drop-sub">Up to about 1 GB. Stays on your device.</small>
+        </div>
+        <input type="file" id="file-input" hidden>
+        <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="file-clear" hidden>Remove file</button></div>
+      </div>
+      <div class="src" id="hash-src"></div>
+      <div class="hash-rows" aria-live="polite">
+        <div class="hash-row"><span class="k">SHA-256</span><code id="h256">—</code><button class="btn sm copy" type="button" id="c256">Copy</button></div>
+        <div class="hash-row"><span class="k">SHA-1</span><code id="h1">—</code><button class="btn sm copy" type="button" id="c1">Copy</button></div>
+      </div>
+      <div style="margin-top:20px">
+        <label class="field-label" for="hash-cmp">Compare with an expected hash</label>
+        <input id="hash-cmp" type="text" spellcheck="false" autocomplete="off" placeholder="Paste a published SHA-256 or SHA-1 digest">
+        <div class="err" id="hash-cmp-res" role="status"></div>
+      </div>
+      <div class="err" id="hash-err" role="status"></div>
+    </div>
+  </section>
+
+  <!-- 04 AUDIT -->
+  <section class="tool" id="audit">
+    <div class="tool-head">
+      <span class="idx mono">04</span>
+      <h2>Security &amp; log audit</h2>
+      <p>Paste an HTTP response or an authentication log. The analysis happens in this tab. Cookie values are never displayed.</p>
+    </div>
+    <div class="card">
+      <div class="tabs" role="tablist" aria-label="Audit type" id="audit-tabs">
+        <button role="tab" id="at-http" aria-controls="ap-http" aria-selected="true">HTTP response</button>
+        <button role="tab" id="at-log" aria-controls="ap-log" aria-selected="false" tabindex="-1">Auth log</button>
+      </div>
+
+      <div role="tabpanel" id="ap-http" aria-labelledby="at-http">
+        <div class="fields">
+          <div>
+            <label class="field-label" for="a-url">Page URL (optional)</label>
+            <input id="a-url" type="text" spellcheck="false" autocomplete="off" placeholder="https://example.com/">
+          </div>
+          <div>
+            <label class="field-label" for="a-headers">Response headers</label>
+            <textarea id="a-headers" spellcheck="false" style="min-height:170px" placeholder="HTTP/1.1 200 OK&#10;Content-Type: text/html&#10;Set-Cookie: sid=...; Path=/&#10;..."></textarea>
+            <p class="hint">From <span class="mono">curl -sI https://your-site</span> or the browser's Network tab. For a redirect chain, the last response is analyzed.</p>
+          </div>
+          <details class="sub-sum">
+            <summary>Page HTML for mixed-content check (optional)</summary>
+            <textarea id="a-html" spellcheck="false" placeholder="Paste the page source here"></textarea>
+          </details>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" type="button" id="a-run">Analyze</button>
+          <button class="btn" type="button" id="a-sample">Load sample</button>
+          <button class="btn" type="button" id="a-clear">Clear</button>
+        </div>
+        <div class="result" id="a-result" aria-live="polite"></div>
+      </div>
+
+      <div role="tabpanel" id="ap-log" aria-labelledby="at-log" hidden>
+        <label class="field-label" for="l-text">Log lines</label>
+        <textarea id="l-text" spellcheck="false" style="min-height:190px" placeholder="Paste lines from /var/log/auth.log, journalctl -u ssh, or a web access log"></textarea>
+        <p class="hint">Understands OpenSSH messages, nginx/Apache access logs (HTTP 401 and failed login endpoints), PAM failures, and generic "failed login" lines. Times are read as written in the log; no timezone is applied.</p>
+        <div class="thr" style="margin-top:14px">
+          <div><label for="l-thr">Failures to flag</label><input id="l-thr" type="number" min="2" max="1000" value="5"></div>
+          <div><label for="l-win">Burst window (seconds)</label><input id="l-win" type="number" min="1" max="86400" value="60"></div>
+          <div class="row">
+            <button class="btn primary" type="button" id="l-run">Analyze</button>
+            <button class="btn" type="button" id="l-sample">Load sample</button>
+            <button class="btn" type="button" id="l-clear">Clear</button>
+          </div>
+        </div>
+        <div class="result" id="l-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 CHEAT SHEET -->
+  <section class="tool" id="cheatsheet">
+    <div class="tool-head">
+      <span class="idx mono">05</span>
+      <h2>Beginner cheat sheet</h2>
+      <p>Hover a card on desktop, or tap it on a phone, for a short explanation. The OWASP entries follow the 2021 Top 10; check owasp.org for newer editions.</p>
+    </div>
+    <div class="cs-tools">
+      <div class="seg" role="group" aria-label="Filter" id="cs-filter">
+        <button class="btn" type="button" data-cat="all" aria-pressed="true">All</button>
+        <button class="btn" type="button" data-cat="ports" aria-pressed="false">Ports</button>
+        <button class="btn" type="button" data-cat="owasp" aria-pressed="false">OWASP</button>
+        <button class="btn" type="button" data-cat="habits" aria-pressed="false">Habits</button>
+      </div>
+      <input id="cs-search" type="text" placeholder="Search (e.g. 22, injection, backup)" aria-label="Search cheat sheet" autocomplete="off">
+    </div>
+    <div class="cs-grid" id="cs-grid"></div>
+    <div class="cs-empty" id="cs-empty" hidden>No matches.</div>
+  </section>
+</main>
+
+<div id="scrim"></div>
+<div class="pop" id="pop" role="dialog" aria-label="Details" aria-hidden="true">
+  <button class="pop-close" type="button" aria-label="Close">×</button>
+  <div id="pop-body"></div>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <p><strong>Kage.wav</strong> · built by Team AEGIS</p>
+      <p class="small">For learning and for checking systems you own or are authorized to test. Scores and estimates are heuristics, not guarantees. © <span id="yr"></span> Team AEGIS.</p>
+    </div>
+    <div class="contact">
+      <a href="mailto:parijat.guha3c@gmail.com">parijat.guha3c@gmail.com</a>
+      <button class="btn sm copy" type="button" id="mail-copy">Copy</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null && k !== false) n.append(k);
+  return n;
+}
+async function copyText(text) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+  try {
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', '');
+    t.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove(); return ok;
+  } catch (e) { return false; }
+}
+function wireCopy(btn, getText) {
+  const label = btn.textContent; let timer;
+  const flash = m => { btn.textContent = m; btn.classList.add('done'); clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 1400); };
+  btn.addEventListener('click', async () => {
+    const txt = getText();
+    if (!txt) return flash('Empty');
+    flash((await copyText(txt)) ? 'Copied' : 'Failed');
+  });
+}
+function initTabs(root) {
+  const tabs = $$('[role="tab"]', root);
+  const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+  function select(i, focus) {
+    tabs.forEach((t, j) => { const on = i === j; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[j].hidden = !on; });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault(); select((i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true);
+      }
+    });
+  });
+  return { select };
+}
+function initSeg(root, attr, onChange) {
+  const btns = $$('button', root);
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    onChange(b.dataset[attr]);
+  }));
+  return v => btns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset[attr] === v)));
+}
+const enc = new TextEncoder();
+const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, '0')).join('');
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+const trunc = (s, n = 90) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+
+/* ---------- 01 password lab ---------- */
+const COMMON = new Set(['password','passw0rd','123456','12345678','123456789','1234567890','qwerty','qwertyuiop','abc123','111111','123123','letmein','welcome','admin','administrator','iloveyou','monkey','dragon','football','baseball','master','login','princess','sunshine','shadow','superman','trustno1','changeme','default','secret','hello','freedom','whatever','starwars','passwd','root','toor','test','guest','000000','654321','1q2w3e4r','zaq12wsx','qazwsx','1qaz2wsx','qwerty123','letmein1','admin123','welcome1','password1']);
+const KB_ROWS = ['qwertyuiop','asdfghjkl','zxcvbnm','1234567890','qazwsxedcrfvtgbyhnujmik','!@#$%^&*()','1qaz2wsx3edc4rfv'];
+const KB_ALL = KB_ROWS.concat(KB_ROWS.map(r => Array.from(r).reverse().join('')));
+const LEET = { '0':'o','1':'l','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i' };
+const ONLINE = 100, OFFLINE_SLOW = 1e4, OFFLINE_FAST = 1e10;
+
+function fmtDuration(sec) {
+  if (!isFinite(sec)) return 'effectively never';
+  if (sec < 1) return 'under a second';
+  const units = [['second', 60], ['minute', 60], ['hour', 24], ['day', 365], ['year', Infinity]];
+  let v = sec;
+  for (const [name, lim] of units) {
+    if (v < lim || lim === Infinity) {
+      if (name === 'year' && v >= 1e9) return v.toExponential(1).replace('e+', ' × 10^') + ' years';
+      const r = Math.round(v);
+      return (name === 'year' ? r.toLocaleString('en-US') : r) + ' ' + name + (r === 1 ? '' : 's');
+    }
+    v /= lim;
+  }
+}
+
+function analyzePassword(pw) {
+  const chars = Array.from(pw), n = chars.length;
+  const cls = { lower: false, upper: false, digit: false, symbol: false, other: false };
+  for (const c of chars) {
+    if (/[a-z]/.test(c)) cls.lower = true;
+    else if (/[A-Z]/.test(c)) cls.upper = true;
+    else if (/[0-9]/.test(c)) cls.digit = true;
+    else if (/[\x20-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]/.test(c)) cls.symbol = true;
+    else cls.other = true;
+  }
+  const pool = (cls.lower ? 26 : 0) + (cls.upper ? 26 : 0) + (cls.digit ? 10 : 0) + (cls.symbol ? 33 : 0) + (cls.other ? 100 : 0);
+  const bpc = pool ? Math.log2(pool) : 0;
+  const raw = n * bpc;
+  // one index per code point; non-ASCII becomes a placeholder that never matches patterns
+  const s = chars.map(c => (c.length === 1 && c.charCodeAt(0) < 128) ? c.toLowerCase() : '\u0000').join('');
+  const matches = [];
+  const alnum = ch => /[a-z0-9]/.test(ch);
+  const sameCls = (a, b) => /\d/.test(a) === /\d/.test(b);
+
+  for (let i = 0; i < n;) {              // repeated runs: aaaa
+    let j = i + 1;
+    while (j < n && s[j] === s[i] && s[i] !== '\u0000') j++;
+    if (j - i >= 3) matches.push({ start: i, end: j, type: 'repeat' });
+    i = j;
+  }
+  for (let p = 2; p <= 4; p++) {         // repeated blocks: abab, 123123
+    for (let i = 0; i + 3 * p <= n;) {
+      let k = 0;
+      while (i + (k + 2) * p <= n && s.substr(i + k * p, p) === s.substr(i + (k + 1) * p, p)) k++;
+      const blocks = k + 1;
+      const blk = s.substr(i, p);
+      if (blocks >= 3 && !/^(.)\1*$/.test(blk) && !blk.includes('\u0000')) {
+        matches.push({ start: i, end: i + blocks * p, type: 'block' }); i += blocks * p;
+      } else i++;
+    }
+  }
+  for (let i = 0; i < n - 2;) {          // sequences: abc, 321
+    const d = s.charCodeAt(i + 1) - s.charCodeAt(i);
+    if (Math.abs(d) === 1 && alnum(s[i]) && alnum(s[i + 1]) && sameCls(s[i], s[i + 1])) {
+      let j = i + 1;
+      while (j + 1 < n && s.charCodeAt(j + 1) - s.charCodeAt(j) === d && alnum(s[j + 1]) && sameCls(s[j], s[j + 1])) j++;
+      if (j - i + 1 >= 3) { matches.push({ start: i, end: j + 1, type: 'sequence' }); i = j; continue; }
+    }
+    i++;
+  }
+  for (let i = 0; i <= n - 4; i++) {     // keyboard walks: qwer, asdf
+    let best = 0;
+    for (const r of KB_ALL) {
+      if (r.indexOf(s.substr(i, 4)) < 0) continue;
+      let len = 4;
+      while (i + len < n && r.indexOf(s.substr(i, len + 1)) >= 0) len++;
+      if (len > best) best = len;
+    }
+    if (best >= 4) { matches.push({ start: i, end: i + best, type: 'keyboard' }); i += best - 1; }
+  }
+  matches.sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.start - b.start);
+  const covered = new Array(n).fill(false), accepted = [];
+  for (const m of matches) {
+    let free = true;
+    for (let i = m.start; i < m.end; i++) if (covered[i]) { free = false; break; }
+    if (!free) continue;
+    for (let i = m.start; i < m.end; i++) covered[i] = true;
+    accepted.push(m);
+  }
+  accepted.sort((a, b) => a.start - b.start);
+  let bits = covered.filter(c => !c).length * bpc;
+  for (const m of accepted) bits += bpc + Math.log2(m.end - m.start) + (m.type === 'keyboard' ? 2 : 1);
+
+  const unique = new Set(chars).size;
+  bits = Math.min(bits, unique * bpc + (n - unique) * 1.5);
+
+  // common passwords and trivial variations
+  const lower = pw.toLowerCase();
+  const stripped = lower.replace(/[^a-z]+$/, '');
+  const leet = x => Array.from(x, c => LEET[c] || c).join('');
+  const common = [lower, stripped, leet(lower), leet(stripped), leet(lower).replace(/[^a-z]+$/, '')].some(c => c && COMMON.has(c));
+  if (common) bits = Math.min(bits, 14);
+
+  // word + digits (+ symbol) structure
+  const wd = /^([A-Za-z]+)\d{1,4}[^A-Za-z0-9]?$/.exec(pw);
+  let structured = false;
+  if (wd && !common) { structured = true; bits = Math.min(bits, 30 + Math.max(0, wd[1].length - 8) * 3); }
+
+  const sec = f => Math.pow(2, Math.max(bits - 1, 0)) / f;
+  return { n, cls, pool, raw, bits: n ? bits : 0, unique, accepted, common, structured,
+    crack: { online: sec(ONLINE), slow: sec(OFFLINE_SLOW), fast: sec(OFFLINE_FAST) } };
+}
+
+function initPassword() {
+  const input = $('#pw-input'), toggle = $('#pw-toggle');
+  toggle.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show'; toggle.setAttribute('aria-pressed', String(show));
+  });
+  const stats = $('#pw-stats'), notes = $('#pw-notes'), meter = $('#pw-meter');
+  const stat = (k, v) => el('div', { class: 'stat' }, el('dt', null, k), el('dd', null, v));
+  const posText = m => m.end - m.start === 1 ? `position ${m.start + 1}` : `positions ${m.start + 1}–${m.end}`;
+  function render() {
+    const pw = input.value;
+    stats.replaceChildren(); notes.replaceChildren();
+    if (!pw) {
+      $('#pw-label').textContent = 'Enter a password'; $('#pw-bits').textContent = '';
+      meter.firstElementChild.style.width = '0'; meter.setAttribute('aria-valuenow', '0');
+      $$('#pw-classes .chip').forEach(c => c.classList.remove('on'));
+      return;
+    }
+    const a = analyzePassword(pw), b = a.bits;
+    const label = b < 28 ? 'Very weak' : b < 36 ? 'Weak' : b < 60 ? 'Fair' : b < 80 ? 'Strong' : 'Very strong';
+    const pct = Math.min(100, Math.round(b));
+    meter.firstElementChild.style.width = pct + '%'; meter.setAttribute('aria-valuenow', String(pct));
+    $('#pw-label').textContent = label;
+    $('#pw-bits').textContent = b.toFixed(1) + ' bits effective';
+    $$('#pw-classes .chip').forEach(c => c.classList.toggle('on', a.cls[c.dataset.k]));
+    const used = Object.values(a.cls).filter(Boolean).length;
+    stats.append(
+      stat('Length', a.n + ' chars'),
+      stat('Unique chars', a.unique + ' / ' + a.n),
+      stat('Classes used', used + ' of 4' + (a.cls.other ? '+' : '')),
+      stat('Raw entropy', a.raw.toFixed(1) + ' bits'),
+      stat('Effective', b.toFixed(1) + ' bits'),
+      stat('Online, throttled', fmtDuration(a.crack.online)),
+      stat('Offline, slow hash', fmtDuration(a.crack.slow)),
+      stat('Offline, fast hash', fmtDuration(a.crack.fast)),
+    );
+    const add = (cls, t) => notes.append(el('li', { class: cls }, t));
+    if (a.common) add('warn', 'Matches a very common password, or a trivial variation of one. Attackers try these first.');
+    if (a.n < 8) add('warn', 'Under 8 characters. Length matters more than symbol swaps.');
+    else if (a.n < 12) add('warn', 'Under 12 characters. Aim for 14 or more.');
+    for (const m of a.accepted) {
+      const len = m.end - m.start;
+      if (m.type === 'repeat') add('warn', `Run of ${len} identical characters at ${posText(m)}. Repeats add almost no strength.`);
+      if (m.type === 'sequence') add('warn', `Sequential run of ${len} characters at ${posText(m)} (like abc or 4321). Easy to guess.`);
+      if (m.type === 'keyboard') add('warn', `Keyboard pattern of ${len} keys at ${posText(m)} (like qwer or asdf). Common in cracking wordlists.`);
+      if (m.type === 'block') add('warn', `A short block repeats at ${posText(m)}. The repeat adds little.`);
+    }
+    if (a.structured) add('warn', 'Word followed by digits or a symbol is the most common password shape. Attackers model it directly.');
+    if (a.n >= 8 && a.unique / a.n < 0.6) add('warn', `Only ${a.unique} unique characters out of ${a.n}. Reused characters shrink the search space.`);
+    if (used === 1) add('warn', 'Only one character class is used. Mixing classes helps, but adding length helps more.');
+    if (!a.common && !a.accepted.length && !a.structured && a.n >= 12 && b >= 60) add('ok', 'No repeated, sequential or keyboard patterns found.');
+    if (b < 60) add('', 'Better: a passphrase of four or more unrelated words, or 16+ random characters from a password manager.');
+    add('ok', 'Estimates assume the attacker knows common patterns. Treat them as a rough guide, not a guarantee.');
+  }
+  input.addEventListener('input', render);
+  render();
+}
+
+/* ---------- 02 encoder / decoder ---------- */
+const b64Bytes = u8 => { let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); };
+function b64ToBytes(str) {
+  let s = str.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+  if (!/^[A-Za-z0-9+/]*$/.test(s)) throw new Error('Not valid Base64: unexpected characters.');
+  if (s.length % 4 === 1) throw new Error('Not valid Base64: incomplete input.');
+  while (s.length % 4) s += '=';
+  const bin = atob(s), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+function hexToBytes(str) {
+  const s = str.replace(/\\x/gi, '').replace(/0x/gi, '').replace(/[\s:,-]+/g, '');
+  if (!/^[0-9a-fA-F]*$/.test(s)) throw new Error('Not valid Hex: use 0-9 and a-f only.');
+  if (s.length % 2) throw new Error('Hex needs an even number of digits.');
+  const u8 = new Uint8Array(s.length / 2);
+  for (let i = 0; i < u8.length; i++) u8[i] = parseInt(s.substr(i * 2, 2), 16);
+  return u8;
+}
+function utf8(u8) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+  catch (e) { throw new Error('Decoded bytes are not valid UTF-8 text.'); }
+}
+function transform(fmt, mode, text) {
+  if (fmt === 'b64') return mode === 'enc' ? b64Bytes(enc.encode(text)) : utf8(b64ToBytes(text));
+  if (fmt === 'hex') return mode === 'enc' ? hex(enc.encode(text)) : utf8(hexToBytes(text));
+  if (mode === 'enc') return encodeURIComponent(text);
+  try { return decodeURIComponent(text); } catch (e) { throw new Error('Malformed percent-encoding.'); }
+}
+function initEncoder() {
+  const st = { fmt: 'b64', mode: 'enc' };
+  const inp = $('#enc-in'), out = $('#enc-out'), err = $('#enc-err');
+  const HINT = {
+    b64: 'Base64 is an encoding, not encryption. Anyone can reverse it. Decoding accepts the URL-safe alphabet too.',
+    url: 'Uses encodeURIComponent: reserved characters like / ? & = are escaped. A "+" is not treated as a space when decoding.',
+    hex: 'Encodes the UTF-8 bytes as lowercase hex. Decoding ignores spaces, colons, 0x and \\x prefixes.'
+  };
+  function run() {
+    err.textContent = '';
+    inp.placeholder = st.mode === 'enc' ? 'Text to encode' : 'Text to decode';
+    $('#enc-hint').textContent = HINT[st.fmt];
+    if (!inp.value) { out.value = ''; return; }
+    try { out.value = transform(st.fmt, st.mode, inp.value); }
+    catch (e) { out.value = ''; err.textContent = e.message; }
+  }
+  const setFmt = initSeg($('#enc-fmt'), 'fmt', v => { st.fmt = v; run(); });
+  const setMode = initSeg($('#enc-mode'), 'mode', v => { st.mode = v; run(); });
+  inp.addEventListener('input', run);
+  $('#enc-swap').addEventListener('click', () => {
+    if (!out.value) return;
+    inp.value = out.value; st.mode = st.mode === 'enc' ? 'dec' : 'enc'; setMode(st.mode); run();
+  });
+  $('#enc-clear').addEventListener('click', () => { inp.value = ''; run(); inp.focus(); });
+  wireCopy($('#enc-copy'), () => out.value);
+  run();
+}
+
+/* ---------- 03 hash ---------- */
+function initHash() {
+  const tabs = initTabs($('#hash-tabs'));
+  const S = { tab: 0, file: null, token: 0, v256: '', v1: '' };
+  const drop = $('#drop'), fileIn = $('#file-input'), err = $('#hash-err');
+  const text = $('#hash-text');
+  const digestHex = async (alg, buf) => hex(new Uint8Array(await crypto.subtle.digest(alg, buf)));
+  function clear(msg) {
+    S.v256 = S.v1 = ''; $('#h256').textContent = '—'; $('#h1').textContent = '—'; $('#hash-src').textContent = msg || ''; compare();
+  }
+  async function run() {
+    const my = ++S.token; err.textContent = '';
+    if (!(window.crypto && crypto.subtle)) { err.textContent = 'Web Crypto is unavailable. Open this page over https://, on localhost, or as a local file in a current browser.'; return clear(); }
+    let buf, label;
+    if (S.tab === 0) {
+      if (!text.value) return clear('Type some text to hash.');
+      buf = enc.encode(text.value); label = `Text · ${buf.length} bytes (UTF-8)`;
+    } else {
+      if (!S.file) return clear('Choose a file to hash.');
+      $('#hash-src').textContent = `Reading ${S.file.name}…`;
+      try { buf = await S.file.arrayBuffer(); } catch (e) { if (my === S.token) { err.textContent = 'Could not read that file.'; clear(); } return; }
+      if (my !== S.token) return;
+      label = `File · ${S.file.name} · ${fmtSize(S.file.size)}`;
+    }
+    try {
+      const [a, b] = await Promise.all([digestHex('SHA-256', buf), digestHex('SHA-1', buf)]);
+      if (my !== S.token) return;
+      S.v256 = a; S.v1 = b; $('#h256').textContent = a; $('#h1').textContent = b; $('#hash-src').textContent = label; compare();
+    } catch (e) { if (my === S.token) { err.textContent = 'Hashing failed: ' + e.message; clear(); } }
+  }
+  function compare() {
+    const res = $('#hash-cmp-res'), v = $('#hash-cmp').value.trim().toLowerCase().replace(/^(sha-?(256|1)[:=\s]+)/, '').replace(/\s+/g, '');
+    res.textContent = '';
+    if (!v) return;
+    if (!/^[0-9a-f]+$/.test(v) || (v.length !== 64 && v.length !== 40)) { res.textContent = 'Expected a 40 (SHA-1) or 64 (SHA-256) character hex digest.'; return; }
+    if (!S.v256) { res.textContent = 'Hash something first.'; return; }
+    if (v === S.v256) res.textContent = 'Match: SHA-256 is identical.';
+    else if (v === S.v1) res.textContent = 'Match: SHA-1 is identical.';
+    else res.textContent = 'No match. The content differs from what that digest was made from.';
+  }
+  function setFile(f) {
+    if (!f) return;
+    if (f.size > 1073741824) { err.textContent = 'File is over about 1 GB, which is too large to hash in memory here.'; return; }
+    S.file = f; tabs.select(1); S.tab = 1;
+    $('#drop-title').textContent = f.name; $('#drop-sub').textContent = fmtSize(f.size) + ' · click to choose another';
+    $('#file-clear').hidden = false; run();
+  }
+  $('#ht-text').addEventListener('click', () => { S.tab = 0; run(); });
+  $('#ht-file').addEventListener('click', () => { S.tab = 1; run(); });
+  $('#hash-tabs').addEventListener('keydown', () => setTimeout(() => { S.tab = $('#ht-file').getAttribute('aria-selected') === 'true' ? 1 : 0; run(); }, 0));
+  text.addEventListener('input', run);
+  $('#hash-cmp').addEventListener('input', compare);
+  drop.addEventListener('click', () => fileIn.click());
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+  fileIn.addEventListener('change', () => { setFile(fileIn.files[0]); fileIn.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e => setFile(e.dataTransfer && e.dataTransfer.files[0]));
+  const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('drop', e => { if (hasFiles(e)) e.preventDefault(); });
+  $('#file-clear').addEventListener('click', () => {
+    S.file = null; $('#drop-title').textContent = 'Drop a file here, or click to choose';
+    $('#drop-sub').textContent = 'Up to about 1 GB. Stays on your device.'; $('#file-clear').hidden = true; run();
+  });
+  wireCopy($('#c256'), () => S.v256); wireCopy($('#c1'), () => S.v1);
+  run();
+}
+
+/* ---------- 04 audit: shared rendering ---------- */
+const SEV_RANK = { high: 0, medium: 1, low: 2, info: 3 };
+function renderFindings(root, findings, passed, notes) {
+  root.replaceChildren();
+  const c = { high: 0, medium: 0, low: 0, info: 0 };
+  findings.forEach(f => c[f.sev]++);
+  root.append(el('p', { class: 'summary mono' }, `${c.high} high · ${c.medium} medium · ${c.low} low · ${c.info} info · ${passed.length} passed`));
+  const ul = el('ul', { class: 'findings' });
+  findings.slice().sort((a, b) => SEV_RANK[a.sev] - SEV_RANK[b.sev]).forEach(f => {
+    ul.append(el('li', { class: 'finding sev-' + f.sev },
+      el('span', { class: 'sev' }, f.sev),
+      el('div', null, el('strong', null, f.title), f.detail && el('p', null, f.detail), f.fix && el('p', { class: 'fix' }, f.fix))));
+  });
+  root.append(ul);
+  if (passed.length) root.append(el('details', { class: 'passed' }, el('summary', null, `${passed.length} check${passed.length === 1 ? '' : 's'} passed`), el('ul', null, ...passed.map(p => el('li', null, p)))));
+  (notes || []).forEach(n => root.append(el('p', { class: 'skipnote' }, n)));
+}
+
+/* ---------- 04a headers / cookies / CORS / mixed content ---------- */
+function parseHeaders(text) {
+  let headers = [], status = null;
+  for (const raw of text.replace(/\r/g, '').split('\n')) {
+    if (!raw.trim()) continue;
+    if (/^HTTP\/\d/i.test(raw.trim())) { status = raw.trim(); headers = []; continue; }
+    if (/^[ \t]/.test(raw) && headers.length) { headers[headers.length - 1].value += ' ' + raw.trim(); continue; }
+    const i = raw.indexOf(':'); if (i <= 0) continue;
+    const name = raw.slice(0, i).trim();
+    headers.push({ name, lname: name.toLowerCase(), value: raw.slice(i + 1).trim() });
+  }
+  return { status, headers };
+}
+function parseCSP(v) {
+  const d = {};
+  v.split(';').map(s => s.trim()).filter(Boolean).forEach(p => {
+    const [name, ...vals] = p.split(/\s+/); const k = name.toLowerCase(); if (!(k in d)) d[k] = vals;
+  });
+  return d;
+}
+const WILD_SEV = { 'object-src': 'high', 'script-src-elem': 'high', 'script-src-attr': 'high', 'default-src': 'medium', 'frame-src': 'medium', 'form-action': 'medium', 'base-uri': 'medium', 'frame-ancestors': 'medium' };
+const CDN_RE = /(^|\/\/|\.)(ajax\.googleapis\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|code\.jquery\.com)/i;
+
+function auditCSP(csp, add, P) {
+  const where = csp['script-src'] ? 'script-src' : csp['default-src'] ? 'default-src' : null;
+  let weak = false;
+  if (!where) {
+    add('medium', 'CSP does not restrict scripts', 'Neither script-src nor default-src is set, so scripts can load from anywhere.', "Add script-src 'self' with nonces or hashes for inline code.");
+    weak = true;
+  } else {
+    const toks = csp[where].map(t => t.toLowerCase());
+    const strict = toks.some(t => /^'(nonce-|sha(256|384|512)-)/.test(t) || t === "'strict-dynamic'");
+    if (toks.includes("'unsafe-inline'") && !strict) {
+      add('high', `${where} allows 'unsafe-inline'`, 'Inline scripts and event handlers are permitted, which cancels most of CSP\'s protection against XSS.', "Remove 'unsafe-inline'. Use nonces or hashes for the inline code you need.");
+      weak = true;
+    } else if (toks.includes("'unsafe-inline'")) P.push(`${where}: 'unsafe-inline' is ignored by modern browsers because a nonce, hash or strict-dynamic is present`);
+    if (toks.includes("'unsafe-eval'")) { add('medium', `${where} allows 'unsafe-eval'`, 'eval() and similar string-to-code functions are permitted, which makes injected strings executable.', "Remove 'unsafe-eval' and avoid eval/new Function in your code."); weak = true; }
+    if (toks.includes('*')) { add('high', `${where} contains a * wildcard`, 'Scripts can load from any origin.', 'Replace * with the specific hosts you need, or nonces.'); weak = true; }
+    if (toks.includes('http:')) { add('high', `${where} allows any http: source`, 'Scripts can be loaded over unencrypted connections from any host.', 'Remove http: and list HTTPS hosts explicitly.'); weak = true; }
+    if (toks.includes('https:')) { add('medium', `${where} allows any https: source`, 'Any HTTPS host can supply scripts, including attacker-controlled ones.', 'List the specific hosts you trust, or use nonces.'); weak = true; }
+    if (toks.includes('data:')) { add('high', `${where} allows data: URIs`, 'Script can be injected as a data: URI.', 'Remove data: from script sources.'); weak = true; }
+    if (!strict && toks.some(t => CDN_RE.test(t))) add('low', `${where} trusts a public CDN host`, 'Shared CDNs can host files an attacker can reuse to bypass an allow-list.', 'Prefer nonces or hashes (with strict-dynamic) over host allow-lists.');
+  }
+  for (const [dir, vals] of Object.entries(csp)) {
+    if (dir === where) continue;
+    if (vals.includes('*')) add(WILD_SEV[dir] || 'low', `${dir} contains a * wildcard`, 'Any origin is allowed for this directive.', `Narrow ${dir} to the hosts you actually use.`);
+  }
+  if ((csp['style-src'] || []).includes("'unsafe-inline'")) add('low', "style-src allows 'unsafe-inline'", 'Injected inline styles can be used for data exfiltration or UI redress.', 'Move styles to files or use nonces/hashes where practical.');
+  const dflt = csp['default-src'];
+  if (!csp['object-src'] && !(dflt && dflt.every(t => ["'none'", "'self'"].includes(t.toLowerCase())))) add('medium', 'object-src is not restricted', 'Plugin content (object, embed) can load from allowed script hosts.', "Add object-src 'none'.");
+  if (!csp['base-uri']) add('low', 'No base-uri directive', 'An injected <base> tag could redirect relative script URLs.', "Add base-uri 'self' (or 'none').");
+  if (csp['upgrade-insecure-requests']) P.push('CSP upgrade-insecure-requests is set');
+  if (!weak) P.push('CSP script policy has no obviously weak sources');
+}
+
+function scanMixed(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const isHttp = v => /^\s*http:\/\//i.test(v || '');
+  const active = [], passive = [];
+  const grab = (sel, attr, list, label) => doc.querySelectorAll(sel).forEach(n => { const v = n.getAttribute(attr); if (isHttp(v)) list.push(`${label}: ${trunc(v.trim())}`); });
+  grab('script[src]', 'src', active, 'script');
+  grab('link[rel~="stylesheet"][href]', 'href', active, 'stylesheet');
+  grab('link[rel~="preload"][href],link[rel~="modulepreload"][href]', 'href', active, 'preload');
+  grab('iframe[src],frame[src]', 'src', active, 'iframe');
+  grab('embed[src]', 'src', active, 'embed');
+  grab('object[data]', 'data', active, 'object');
+  grab('form[action]', 'action', active, 'form action');
+  grab('base[href]', 'href', active, 'base href');
+  grab('img[src]', 'src', passive, 'image');
+  grab('audio[src],video[src],source[src]', 'src', passive, 'media');
+  grab('video[poster]', 'poster', passive, 'poster');
+  doc.querySelectorAll('img[srcset],source[srcset]').forEach(n => { (n.getAttribute('srcset').match(/http:\/\/[^\s,]+/gi) || []).forEach(u => passive.push('image: ' + trunc(u))); });
+  const css = Array.from(doc.querySelectorAll('style')).map(s => s.textContent).concat(Array.from(doc.querySelectorAll('[style]')).map(n => n.getAttribute('style'))).join('\n');
+  (css.match(/url\(\s*["']?http:\/\/[^)"']+/gi) || []).forEach(u => passive.push('css url: ' + trunc(u.replace(/^url\(\s*["']?/i, ''))));
+  return { active, passive };
+}
+
+function auditHttp(rawHeaders, rawUrl, rawHtml) {
+  const F = [], P = [], N = [];
+  const add = (sev, title, detail, fix) => F.push({ sev, title, detail, fix });
+  const { headers } = parseHeaders(rawHeaders);
+  if (!headers.length) return { error: 'No headers found. Paste lines like "Name: value", for example the output of curl -I.' };
+  const get = n => headers.filter(h => h.lname === n).map(h => h.value);
+  const first = n => get(n)[0];
+  const url = rawUrl.trim();
+  let https = true;
+  if (/^http:\/\//i.test(url)) {
+    https = false;
+    add('high', 'Page is served over plain HTTP', 'Traffic, including cookies and form data, can be read or changed in transit.', 'Serve the site over HTTPS and redirect HTTP to HTTPS.');
+  }
+
+  if (https) {
+    const v = first('strict-transport-security');
+    if (!v) add('medium', 'Missing Strict-Transport-Security', 'Browsers may connect over HTTP first, which allows downgrade and SSL-stripping attacks.', 'Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    else {
+      const m = /max-age\s*=\s*"?(\d+)/i.exec(v), age = m ? +m[1] : 0;
+      if (!m) add('medium', 'HSTS header has no max-age', 'Without max-age the header has no effect.', 'Strict-Transport-Security: max-age=31536000; includeSubDomains');
+      else if (age < 15552000) add('low', `HSTS max-age is short (${age}s)`, 'A short lifetime leaves a window for downgrade attacks after it expires.', 'Use at least 15552000 (180 days); 31536000 is typical.');
+      else P.push(`Strict-Transport-Security present (max-age ${age})`);
+      if (m && !/includesubdomains/i.test(v)) add('info', 'HSTS does not cover subdomains', 'includeSubDomains extends protection to every subdomain.', 'Add includeSubDomains once all subdomains support HTTPS.');
+    }
+  } else N.push('HSTS and mixed content were not checked because the URL is plain HTTP.');
+
+  const cspRaw = first('content-security-policy'), cspRO = first('content-security-policy-report-only');
+  let csp = null;
+  if (cspRaw) { csp = parseCSP(cspRaw); auditCSP(csp, add, P); }
+  else if (cspRO) add('low', 'CSP is report-only', 'Content-Security-Policy-Report-Only logs violations but blocks nothing.', 'When the reports look clean, send the same policy as Content-Security-Policy.');
+  else add('medium', 'Missing Content-Security-Policy', 'Nothing limits where scripts and other resources may load from, so an XSS bug has no second line of defense.', "Start with: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
+
+  const xfo = first('x-frame-options');
+  if ((csp && csp['frame-ancestors']) || xfo) P.push('Clickjacking protection present (frame-ancestors or X-Frame-Options)');
+  else add('medium', 'No clickjacking protection', 'Neither frame-ancestors nor X-Frame-Options is set, so other sites can embed this page in a frame.', "Content-Security-Policy: frame-ancestors 'self'  (or X-Frame-Options: SAMEORIGIN)");
+  if (xfo && !/^(deny|sameorigin)$/i.test(xfo.trim())) add('low', 'X-Frame-Options has an obsolete value', 'Only DENY and SAMEORIGIN are reliably supported; ALLOW-FROM is ignored.', "Use frame-ancestors in CSP instead.");
+
+  const xcto = first('x-content-type-options');
+  if (!xcto || xcto.trim().toLowerCase() !== 'nosniff') add('low', 'Missing X-Content-Type-Options: nosniff', 'Browsers may guess content types and run uploaded files as scripts.', 'X-Content-Type-Options: nosniff');
+  else P.push('X-Content-Type-Options: nosniff');
+
+  const rp = first('referrer-policy');
+  if (!rp) add('low', 'Missing Referrer-Policy', 'Full URLs, which may contain tokens or IDs, can leak to other sites.', 'Referrer-Policy: strict-origin-when-cross-origin');
+  else if (/unsafe-url|no-referrer-when-downgrade/i.test(rp)) add('medium', 'Referrer-Policy leaks full URLs', `Value "${rp}" sends the full URL to other origins.`, 'Referrer-Policy: strict-origin-when-cross-origin');
+  else P.push('Referrer-Policy: ' + rp);
+
+  const optional = [];
+  if (!first('permissions-policy')) optional.push('Permissions-Policy');
+  if (!first('cross-origin-opener-policy')) optional.push('Cross-Origin-Opener-Policy');
+  if (optional.length) add('info', 'Optional hardening headers not set: ' + optional.join(', '), 'These limit powerful browser features and cross-window access. Useful, but not required for every site.', 'Permissions-Policy: camera=(), microphone=(), geolocation=()   Cross-Origin-Opener-Policy: same-origin');
+
+  const server = first('server');
+  if (server && /\d+\.\d+/.test(server)) add('low', `Server header discloses a version: ${server}`, 'Exact versions help attackers match known vulnerabilities.', 'Remove or genericize the Server header.');
+  const xpb = first('x-powered-by'); if (xpb) add('low', `X-Powered-By reveals the stack: ${xpb}`, 'Technology details make targeting easier.', 'Remove X-Powered-By.');
+  const xaspnet = first('x-aspnet-version'); if (xaspnet) add('low', `X-AspNet-Version reveals ${xaspnet}`, 'Framework versions are not needed by browsers.', 'Remove X-AspNet-Version.');
+  const xxp = first('x-xss-protection'); if (xxp && /^\s*1/.test(xxp)) add('info', 'X-XSS-Protection is enabled', 'The legacy XSS filter is removed from modern browsers and could introduce bugs in old ones.', 'X-XSS-Protection: 0, or remove it and rely on CSP.');
+  const loc = first('location'); if (https && loc && /^http:\/\//i.test(loc)) add('medium', 'Redirect points to an http:// URL', `Location: ${trunc(loc)}`, 'Redirect to the HTTPS URL instead.');
+
+  const acao = get('access-control-allow-origin'), acac = (first('access-control-allow-credentials') || '').toLowerCase() === 'true';
+  if (acao.length) {
+    const o = acao[0].trim();
+    if (acao.length > 1 || o.includes(',')) add('medium', 'Multiple origins in Access-Control-Allow-Origin', 'The header must contain a single origin. Browsers reject lists.', 'Return one origin chosen from an allow-list, and add Vary: Origin.');
+    else if (o === '*') add(acac ? 'high' : 'medium', acac ? 'CORS wildcard combined with credentials' : 'CORS allows any origin (*)', acac ? 'Browsers refuse * with credentials, which signals a misconfiguration. Servers that "fix" it by reflecting any Origin are exposed to cross-site data theft.' : 'Any website can read responses from this endpoint. Fine for public, non-sensitive data only.', 'Use an explicit allow-list of origins for anything that needs authentication.');
+    else if (o.toLowerCase() === 'null') add('high', 'CORS allows the "null" origin', 'Sandboxed iframes and local files send Origin: null, so attackers can easily satisfy this check.', 'Never allow null. List real origins.');
+    else {
+      P.push('Access-Control-Allow-Origin is a specific origin: ' + trunc(o));
+      if (!/origin/i.test(first('vary') || '')) add('low', 'CORS response lacks Vary: Origin', 'Caches may serve one origin\'s response to another.', 'Vary: Origin');
+    }
+    if (acac && o !== '*') add('info', 'Access-Control-Allow-Credentials: true', 'Make sure the allowed origin comes from a fixed list and is not simply echoed from the request.', null);
+    if (/(^|[\s,])\*([\s,]|$)/.test(first('access-control-allow-headers') || '')) add('low', 'Access-Control-Allow-Headers is *', 'Every request header is permitted cross-origin.', 'List the headers your API needs.');
+    if (/(^|[\s,])\*([\s,]|$)/.test(first('access-control-allow-methods') || '')) add('low', 'Access-Control-Allow-Methods is *', 'Every HTTP method is permitted cross-origin.', 'List only the methods you need.');
+  }
+
+  const cookies = get('set-cookie');
+  cookies.forEach(sc => {
+    const [nv, ...attrs] = sc.split(';').map(s => s.trim());
+    const eq = nv.indexOf('='), name = eq > 0 ? nv.slice(0, eq) : nv;
+    const a = {};
+    attrs.forEach(x => { const i = x.indexOf('='); const k = (i > 0 ? x.slice(0, i) : x).toLowerCase(); a[k] = i > 0 ? x.slice(i + 1) : true; });
+    const authy = /(sess|sid|auth|jwt|token|login|remember)/i.test(name), csrf = /(csrf|xsrf)/i.test(name);
+    const issues = []; let sev = 'info';
+    const bump = s => { if (SEV_RANK[s] < SEV_RANK[sev]) sev = s; };
+    if (!('secure' in a)) { issues.push('no Secure'); bump(authy ? 'high' : 'medium'); }
+    if (!('httponly' in a) && !csrf) { issues.push('no HttpOnly'); bump(authy ? 'high' : 'low'); }
+    const ss = (typeof a.samesite === 'string' ? a.samesite : '').toLowerCase();
+    if (!ss) { issues.push('no SameSite'); bump(authy ? 'medium' : 'low'); }
+    else if (!['lax', 'strict', 'none'].includes(ss)) { issues.push('invalid SameSite'); bump('low'); }
+    else if (ss === 'none' && !('secure' in a)) { issues.push('SameSite=None needs Secure'); bump('high'); }
+    if (/^__Host-/i.test(name) && (!('secure' in a) || a.path !== '/' || 'domain' in a)) { issues.push('__Host- prefix rules broken'); bump('medium'); }
+    else if (/^__Secure-/i.test(name) && !('secure' in a)) { issues.push('__Secure- prefix needs Secure'); bump('medium'); }
+    if (issues.length) add(sev, `Cookie "${name}": ${issues.join(', ')}`,
+      'Secure keeps the cookie off plain HTTP. HttpOnly hides it from JavaScript, limiting theft through XSS. SameSite limits cross-site sending, which reduces CSRF.',
+      `Set-Cookie: ${name}=…; Path=/; Secure; HttpOnly; SameSite=Lax`);
+    else P.push(`Cookie "${name}": Secure, ${csrf ? 'readable by JS (CSRF token)' : 'HttpOnly'}, SameSite=${ss}`);
+  });
+  if (cookies.length && !/no-store|private/i.test(first('cache-control') || '')) add('low', 'Response sets cookies without Cache-Control: no-store or private', 'A shared cache could store and replay a response that carries a session cookie.', 'Cache-Control: no-store (or private) on personalized responses.');
+  if (!cookies.length) N.push('No Set-Cookie headers were present.');
+
+  if (https && rawHtml.trim()) {
+    const { active, passive } = scanMixed(rawHtml);
+    if (active.length) add('high', `Active mixed content: ${active.length} http:// resource${active.length > 1 ? 's' : ''} on an HTTPS page`, 'Scripts, styles and frames loaded over HTTP can be modified by an attacker on the network, and browsers block them.\n' + active.slice(0, 8).join('\n'), 'Change these URLs to https:// (or protocol-relative paths) and confirm the hosts support TLS.');
+    if (passive.length) add('medium', `Passive mixed content: ${passive.length} http:// resource${passive.length > 1 ? 's' : ''}`, 'Images and media over HTTP can be swapped or used to track users, and browsers may auto-upgrade or warn.\n' + passive.slice(0, 8).join('\n'), 'Serve these over HTTPS.');
+    if (!active.length && !passive.length) P.push('No http:// subresources found in the supplied HTML');
+  } else if (https) N.push('Mixed content was not checked because no HTML was supplied.');
+  return { F, P, N };
+}
+
+/* ---------- 04b auth log analyzer ---------- */
+const MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+const PRIV_USERS = new Set(['root','admin','administrator','oracle','postgres','test','guest','ubuntu','pi','user','ftp','git','jenkins','tomcat']);
+function parseTs(line) {
+  let m;
+  if ((m = /(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})/.exec(line))) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  if ((m = /\[(\d{1,2})\/([A-Za-z]{3})\/(\d{4}):(\d{2}):(\d{2}):(\d{2})/.exec(line))) { const mo = MONTHS[m[2].toLowerCase()]; if (mo != null) return Date.UTC(+m[3], mo, +m[1], +m[4], +m[5], +m[6]); }
+  if ((m = /^(?:<\d+>)?([A-Za-z]{3})\s+(\d{1,2})\s+(\d{2}):(\d{2}):(\d{2})/.exec(line.trim()))) { const mo = MONTHS[m[1].toLowerCase()]; if (mo != null) return Date.UTC(new Date().getFullYear(), mo, +m[2], +m[3], +m[4], +m[5]); }
+  return null;
+}
+function parseAuthLine(line) {
+  const ts = parseTs(line); let m;
+  if ((m = /Failed (?:password|publickey|keyboard-interactive\/pam|none) for (?:invalid user )?(\S+) from ([0-9a-fA-F:.]+)/.exec(line))) return { type: 'fail', user: m[1], ip: m[2], ts };
+  if ((m = /Invalid user (\S*) from ([0-9a-fA-F:.]+)/.exec(line))) return { type: 'invalid', user: m[1] || '(blank)', ip: m[2], ts };
+  if ((m = /Accepted (\S+) for (\S+) from ([0-9a-fA-F:.]+)/.exec(line))) return { type: 'ok', user: m[2], ip: m[3], ts };
+  if (/maximum authentication attempts exceeded/i.test(line)) { m = /for (?:invalid user )?(\S+) from ([0-9a-fA-F:.]+)/.exec(line); if (m) return { type: 'maxauth', user: m[1], ip: m[2], ts }; }
+  if (/authentication failure/i.test(line) && !/sshd/.test(line)) {
+    const ip = /rhost=([0-9a-fA-F:.]+)/.exec(line), u = /\suser=(\S+)/.exec(line);
+    return { type: 'fail', user: u ? u[1] : null, ip: ip ? ip[1] : '(local)', ts };
+  }
+  if ((m = /^(\S+) \S+ \S+ \[[^\]]+\] "[A-Z]+ (\S+)[^"]*" (\d{3})/.exec(line))) {
+    const st = +m[3];
+    if (st === 401 || (st === 403 && /login|signin|sign-in|auth|admin|wp-login|xmlrpc/i.test(m[2]))) return { type: 'fail', user: null, ip: m[1], ts };
+    return { type: 'other' };
+  }
+  const ip = (/\b(\d{1,3}(?:\.\d{1,3}){3})\b/.exec(line) || [])[1] || '(unknown)';
+  const um = /user(?:name)?[=: ]+["']?([\w.@-]+)/i.exec(line);
+  if (/(fail(?:ed|ure)|invalid|incorrect|bad|denied|unsuccessful)[^.\n]{0,40}(login|log[- ]?in|logon|sign[- ]?in|password|credential|authentication)|(login|logon|sign[- ]?in|authentication)[^.\n]{0,20}(fail(?:ed|ure)|denied|unsuccessful|invalid)/i.test(line)) return { type: 'fail', user: um ? um[1] : null, ip, ts };
+  if (/successful(?:ly)? (?:login|log[- ]?in|logon|sign[- ]?in|authenticat)|(?:login|logon|sign[- ]?in|authentication) (?:succeeded|successful)|logged in/i.test(line)) return { type: 'ok', user: um ? um[1] : null, ip, ts };
+  return null;
+}
+function maxInWindow(times, winMs) {
+  if (!times.length) return 0;
+  times.sort((a, b) => a - b);
+  let best = 0, j = 0;
+  for (let i = 0; i < times.length; i++) { while (times[i] - times[j] > winMs) j++; best = Math.max(best, i - j + 1); }
+  return best;
+}
+const fmtTs = t => t == null ? '—' : new Date(t).toISOString().slice(0, 19).replace('T', ' ');
+
+function analyzeLog(text, thr, winSec) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  const ips = new Map(), users = new Map();
+  let fails = 0, oks = 0, parsed = 0, withTs = 0;
+  const rec = ip => { let r = ips.get(ip); if (!r) { r = { ip, fails: 0, times: [], users: new Map(), ok: [], first: null, last: null, maxauth: false }; ips.set(ip, r); } return r; };
+  for (const line of lines.slice(0, 200000)) {
+    const ev = parseAuthLine(line);
+    if (!ev) continue;
+    parsed++;
+    if (ev.type === 'other') continue;
+    const r = rec(ev.ip);
+    if (ev.ts != null) { r.first = r.first == null ? ev.ts : Math.min(r.first, ev.ts); r.last = r.last == null ? ev.ts : Math.max(r.last, ev.ts); }
+    if (ev.type === 'fail') {
+      fails++; r.fails++;
+      if (ev.ts != null) { r.times.push(ev.ts); withTs++; }
+      const u = ev.user || '(none)';
+      r.users.set(u, (r.users.get(u) || 0) + 1);
+      let ur = users.get(u); if (!ur) { ur = { fails: 0, ips: new Set() }; users.set(u, ur); }
+      ur.fails++; ur.ips.add(ev.ip);
+    } else if (ev.type === 'invalid') { if (!r.users.has(ev.user)) r.users.set(ev.user, 0); }
+    else if (ev.type === 'ok') { oks++; r.ok.push({ ts: ev.ts, user: ev.user }); }
+    else if (ev.type === 'maxauth') r.maxauth = true;
+  }
+  const winMs = winSec * 1000, F = [], P = [], N = [];
+  for (const r of ips.values()) {
+    r.users.delete('(none)');
+    r.peak = maxInWindow(r.times.slice(), winMs);
+    const reasons = []; let sev = 'low';
+    const up = s => { if (SEV_RANK[s] < SEV_RANK[sev]) sev = s; };
+    if (r.times.length && r.peak >= thr) { reasons.push(`${r.peak} failures within ${winSec}s`); up('high'); }
+    if (r.fails >= thr) {
+      if (!(r.times.length && r.peak >= thr && r.peak === r.fails)) reasons.push(`${r.fails} failed logins`);
+      up(r.fails >= 2 * thr ? 'high' : 'medium');
+    }
+    if (r.users.size >= 3) { reasons.push(`${r.users.size} different usernames`); up('medium'); }
+    const comp = r.ok.find(o => (o.ts == null ? r.fails : r.times.filter(t => t <= o.ts).length) >= thr);
+    if (comp) { reasons.push(`successful login${comp.user ? ' as ' + comp.user : ''} after ${thr}+ failures`); up('high'); }
+    r.flags = reasons;
+    if (reasons.length) {
+      const detail = comp
+        ? 'A success after many failures can mean a guessed or stolen password. Check what that session did, rotate the credential, and look for new keys, users and scheduled jobs.'
+        : r.users.size >= 3 ? 'Trying many names from one address looks like account enumeration or password spraying.' : 'Speed and volume like this usually mean automated guessing.';
+      F.push({ sev, title: `${r.ip}: ${reasons.join(', ')}`, detail, fix: 'Rate-limit or block the source, use key-only SSH, and add lockout or ban rules.' });
+    }
+  }
+  for (const [u, ur] of users) {
+    if (ur.fails >= thr && ur.ips.size >= 3) F.push({ sev: 'medium', title: `Account "${u}" hit from ${ur.ips.size} IPs (${ur.fails} failures)`, detail: 'Several sources targeting one account suggests a distributed attack or credential stuffing.', fix: 'Require MFA on the account and watch for the first success.' });
+  }
+  const priv = [...users].filter(([u]) => PRIV_USERS.has(u.toLowerCase())).sort((a, b) => b[1].fails - a[1].fails).slice(0, 6);
+  if (priv.length) F.push({ sev: 'info', title: 'Attempts on common privileged or default accounts', detail: priv.map(([u, ur]) => `${u} (${ur.fails})`).join(', '), fix: 'Disable direct root login over SSH and remove unused default accounts.' });
+  if (!F.some(f => f.sev !== 'info')) P.push(`No source crossed the thresholds (${thr} failures, or ${thr} within ${winSec}s)`);
+  if (fails && !withTs) N.push('No timestamps were recognized on failed attempts, so burst detection was skipped and only counts were used.');
+  const rows = [...ips.values()].filter(r => r.fails || r.ok.length || r.users.size).sort((a, b) => b.fails - a.fails || b.users.size - a.users.size);
+  return { total: lines.length, parsed, fails, oks, ips: ips.size, rows, F, P, N };
+}
+function renderLog(root, res) {
+  if (!res.total) { root.replaceChildren(el('p', { class: 'hint' }, 'Paste some log lines first.')); return; }
+  if (!res.parsed) { root.replaceChildren(el('p', { class: 'hint' }, 'No recognizable authentication events found in those lines.')); return; }
+  const stats = el('dl', { class: 'stats' });
+  [['Lines', res.total], ['Recognized', res.parsed], ['Failures', res.fails], ['Successes', res.oks], ['Source IPs', res.ips]]
+    .forEach(([k, v]) => stats.append(el('div', { class: 'stat' }, el('dt', null, k), el('dd', null, String(v)))));
+  const holder = el('div'); renderFindings(holder, res.F, res.P, res.N);
+  const body = el('tbody');
+  res.rows.slice(0, 15).forEach(r => body.append(el('tr', null,
+    el('td', null, r.ip), el('td', null, String(r.fails)), el('td', null, String(r.users.size)),
+    el('td', null, r.times.length ? String(r.peak) : '—'), el('td', null, fmtTs(r.first)), el('td', null, fmtTs(r.last)),
+    el('td', { class: 'fl' }, r.flags.length ? r.flags.join(', ') : (r.ok.length ? 'logged in' : '')))));
+  const tbl = el('table', null, el('thead', null, el('tr', null, ...['Source', 'Failures', 'Users', 'Peak/window', 'First seen', 'Last seen', 'Notes'].map(h => el('th', null, h)))), body);
+  root.replaceChildren(stats, holder, el('div', { class: 'tbl-wrap' }, tbl));
+  if (res.rows.length > 15) root.append(el('p', { class: 'skipnote' }, `Showing the top 15 of ${res.rows.length} sources.`));
+}
+
+function initAudit() {
+  initTabs($('#audit-tabs'));
+  const SAMPLE_HEADERS = [
+    'HTTP/1.1 200 OK', 'Server: nginx/1.18.0', 'Content-Type: text/html; charset=UTF-8',
+    "Content-Security-Policy: default-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com data:",
+    'Set-Cookie: sessionid=abc123; Path=/', 'Set-Cookie: prefs=dark; Path=/; SameSite=None',
+    'Set-Cookie: csrftoken=xyz; Path=/; Secure; SameSite=Lax',
+    'Access-Control-Allow-Origin: *', 'Access-Control-Allow-Credentials: true', 'X-Powered-By: Express'
+  ].join('\n');
+  const SAMPLE_HTML = '<!doctype html><html><head>\n<link rel="stylesheet" href="https://example.com/site.css">\n<script src="http://cdn.example.com/lib.js"><\/script>\n</head><body>\n<img src="http://images.example.com/banner.png">\n<form action="http://example.com/login" method="post"></form>\n</body></html>';
+  $('#a-run').addEventListener('click', () => {
+    const root = $('#a-result');
+    const r = auditHttp($('#a-headers').value, $('#a-url').value, $('#a-html').value);
+    if (r.error) { root.replaceChildren(el('p', { class: 'hint' }, r.error)); return; }
+    renderFindings(root, r.F, r.P, r.N);
+  });
+  $('#a-sample').addEventListener('click', () => {
+    $('#a-url').value = 'https://app.example.com/'; $('#a-headers').value = SAMPLE_HEADERS; $('#a-html').value = SAMPLE_HTML;
+    $('#a-html').closest('details').open = true; $('#a-run').click();
+  });
+  $('#a-clear').addEventListener('click', () => { $('#a-url').value = $('#a-headers').value = $('#a-html').value = ''; $('#a-result').replaceChildren(); });
+
+  const pad = n => String(n).padStart(2, '0');
+  function sampleLog() {
+    const L = [], t = s => `Dec 20 22:${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+    const names = ['root', 'admin', 'test', 'ubuntu', 'oracle', 'root', 'admin', 'postgres', 'root', 'admin', 'pi', 'root'];
+    names.forEach((u, i) => L.push(`${t(5 + i * 2)} web01 sshd[2211]: Failed password for ${/^(root|ubuntu|admin)$/.test(u) ? '' : 'invalid user '}${u} from 203.0.113.45 port ${40000 + i} ssh2`));
+    L.push(`${t(40)} web01 sshd[2219]: Accepted password for ubuntu from 203.0.113.45 port 40022 ssh2`);
+    for (let i = 0; i < 6; i++) L.push(`Dec 20 ${pad(20 + i * 5)}:15:00 web01 sshd[2301]: Failed password for root from 198.51.100.23 port ${50000 + i} ssh2`);
+    for (let i = 0; i < 4; i++) L.push(`192.0.2.77 - - [20/Dec/2026:22:01:${pad(10 + i)} +0530] "POST /login HTTP/1.1" 401 512 "-" "curl/8.4"`);
+    L.push('Dec 20 22:03:11 web01 sshd[2305]: Accepted publickey for deploy from 192.0.2.10 port 51122 ssh2');
+    return L.join('\n');
+  }
+  $('#l-run').addEventListener('click', () => {
+    const thr = Math.max(2, parseInt($('#l-thr').value, 10) || 5), win = Math.max(1, parseInt($('#l-win').value, 10) || 60);
+    renderLog($('#l-result'), analyzeLog($('#l-text').value, thr, win));
+  });
+  $('#l-sample').addEventListener('click', () => { $('#l-text').value = sampleLog(); $('#l-run').click(); });
+  $('#l-clear').addEventListener('click', () => { $('#l-text').value = ''; $('#l-result').replaceChildren(); });
+}
+
+/* ---------- 05 cheat sheet ---------- */
+const CAT_NAME = { ports: 'Port', owasp: 'OWASP Top 10 · 2021', habits: 'Habit' };
+const LABELS = { ports: ['What it is', 'What goes wrong', 'What to do'], owasp: ['What it is', 'How it shows up', 'How to reduce it'], habits: ['The habit', 'What it prevents', 'How to start'] };
+const P = (title, sub, proto, short, what, risk, defend) => ({ cat: 'ports', title, sub, proto, short, what, risk, defend });
+const O = (title, sub, short, what, risk, defend) => ({ cat: 'owasp', title, sub, short, what, risk, defend });
+const H = (title, short, what, risk, defend) => ({ cat: 'habits', title, sub: '', short, what, risk, defend });
+const ITEMS = [
+  P('21', 'FTP', 'TCP', 'Plain-text file transfer.', 'File Transfer Protocol. Unless wrapped in TLS (FTPS), usernames, passwords and files cross the network unencrypted.', 'Credentials get sniffed. Anonymous access is left on. Old servers carry known bugs.', 'Use SFTP (over SSH) or FTPS. Disable anonymous login. Firewall it if it must stay.'),
+  P('22', 'SSH', 'TCP', 'Encrypted remote login and file copy.', 'Secure Shell: the standard way to administer Linux servers and network gear.', 'Constant brute-force and credential-stuffing from the internet. Weak or reused passwords. Exposed to everyone.', 'Use keys, disable password and direct root login, rate-limit or ban repeat failures, restrict by IP or VPN.'),
+  P('23', 'Telnet', 'TCP', 'Remote shell with no encryption.', 'An old remote-login protocol. Everything, including passwords, is sent in the clear.', 'Still found on routers and IoT devices with default credentials; botnets scan for it.', 'Disable it and use SSH. If a device only offers Telnet, keep it off the internet.'),
+  P('25', 'SMTP', 'TCP', 'Server-to-server email delivery.', 'Simple Mail Transfer Protocol moves mail between servers.', 'Open relays send spam. Spoofed senders when SPF, DKIM and DMARC are missing. VRFY can leak valid accounts.', 'Require auth to relay, publish SPF, DKIM and DMARC, use TLS, disable VRFY and EXPN.'),
+  P('53', 'DNS', 'UDP / TCP', 'Turns names into IP addresses.', 'The Domain Name System. Mostly UDP, TCP for large answers and zone transfers.', 'Open resolvers fuel amplification DDoS. Zone transfers (AXFR) leak host lists. Cache poisoning.', 'Disable recursion for outsiders, limit zone transfers to your secondaries, rate-limit responses, consider DNSSEC.'),
+  P('80', 'HTTP', 'TCP', 'Unencrypted web traffic.', 'The web protocol without TLS.', 'Content and cookies can be read or altered in transit. Enables SSL-stripping.', 'Redirect everything to HTTPS and send an HSTS header.'),
+  P('110 / 143', 'POP3 / IMAP', 'TCP', 'Older email retrieval.', 'Protocols for reading mail from a server. Plain versions send credentials in the clear.', 'Passwords captured on shared or hostile networks.', 'Use the TLS versions: 995 (POP3S) and 993 (IMAPS). Disable plain ports.'),
+  P('443', 'HTTPS', 'TCP', 'Web traffic over TLS.', 'HTTP wrapped in TLS: encrypted and authenticated.', 'Encrypted does not mean safe. App bugs still apply. Expired certs or old TLS versions weaken it.', 'Use TLS 1.2+ (prefer 1.3), automate renewals, add security headers, patch the app.'),
+  P('445', 'SMB', 'TCP', 'Windows file sharing.', 'Server Message Block: file and printer sharing on Windows networks.', 'Wormable flaws (EternalBlue, WannaCry), relay attacks, fast ransomware spread.', 'Never expose to the internet, disable SMBv1, patch, require signing, segment the network.'),
+  P('1433 · 3306 · 5432', 'MSSQL · MySQL · PostgreSQL', 'TCP', 'Database servers.', 'Default ports for common relational databases.', 'Exposed databases get brute-forced or exploited. Default or empty admin passwords.', 'Bind to private interfaces only, firewall, use strong auth and TLS, give apps least-privilege accounts.'),
+  P('3389', 'RDP', 'TCP', 'Windows remote desktop.', 'Remote Desktop Protocol gives a full graphical session.', 'A leading ransomware entry point: brute force, stolen credentials, and past flaws like BlueKeep.', 'Do not expose directly. Use a VPN or gateway, enable NLA and MFA, lock out repeat failures, patch.'),
+  P('5900', 'VNC', 'TCP', 'Remote screen sharing.', 'Virtual Network Computing shows and controls a desktop.', 'Weak or missing passwords and weak encryption. Open VNC servers are routinely found online.', 'Tunnel it over SSH or a VPN and require strong credentials.'),
+  P('6379', 'Redis', 'TCP', 'In-memory data store.', 'Often used as a cache or queue. Many setups start with no authentication.', 'Exposed instances leak data and can be abused for code execution through config commands.', 'Bind to localhost or a private network, set ACLs or requirepass, firewall, do not run as root.'),
+  P('27017', 'MongoDB', 'TCP', 'Document database.', 'Default port for MongoDB.', 'Open instances without auth have been wiped and held for ransom many times.', 'Enable authentication, bind privately, firewall, use TLS.'),
+  P('389 / 636', 'LDAP / LDAPS', 'TCP', 'Directory lookups.', 'Used for user directories such as Active Directory. 636 is the TLS version.', 'Anonymous binds leak user lists. Simple binds on 389 send passwords unprotected.', 'Use LDAPS or StartTLS, disable anonymous bind, restrict who can query.'),
+  P('161', 'SNMP', 'UDP', 'Network device monitoring.', 'Simple Network Management Protocol reads (and sometimes sets) device state.', 'Default community strings like "public" expose configs. v1 and v2c are unencrypted.', 'Use SNMPv3, change community strings, restrict by source IP.'),
+  P('8080 / 8443', 'HTTP alternates', 'TCP', 'Common alternate web ports.', 'Often used for proxies, dev servers and admin consoles (for example Tomcat Manager).', 'Forgotten admin panels and test apps with default logins.', 'Inventory them, put them behind authentication, and keep dev and admin tools off the internet.'),
+
+  O('A01', 'Broken Access Control', 'Users can act outside their permissions.', 'The app fails to enforce who may see or change what.', 'Changing /invoice/102 to /invoice/103 shows someone else\'s data (IDOR). Regular users reach admin pages.', 'Deny by default, check permissions server-side on every request, test with two different accounts.'),
+  O('A02', 'Cryptographic Failures', 'Sensitive data is not properly protected.', 'Weak or missing encryption for data in transit or at rest.', 'Plain HTTP, passwords hashed with MD5, hard-coded keys, old TLS.', 'TLS everywhere, hash passwords with Argon2id, bcrypt or scrypt, store only what you need, manage keys properly.'),
+  O('A03', 'Injection', 'Untrusted input is run as code or commands.', 'Input is mixed into a query or command (SQL, OS, LDAP) or into a page (XSS).', 'A login form accepts \' OR 1=1 -- and returns every account. Unescaped comments run script in other users\' browsers.', 'Parameterized queries, output encoding, input validation, avoid shelling out with user data.'),
+  O('A04', 'Insecure Design', 'Security was not considered in the design.', 'A flaw in the plan, not a coding slip.', 'Password reset with no rate limit, or a coupon flow that can be replayed.', 'Threat-model early, write abuse cases, use proven design patterns.'),
+  O('A05', 'Security Misconfiguration', 'Unsafe defaults and settings.', 'Systems left in an insecure state.', 'Default passwords, verbose error pages, open cloud storage, missing security headers.', 'Repeatable hardened builds, remove defaults, review cloud permissions, scan configurations automatically.'),
+  O('A06', 'Vulnerable and Outdated Components', 'Libraries with known flaws.', 'Dependencies or frameworks that are unpatched.', 'An old library with a public exploit lets attackers in without touching your code.', 'Keep an inventory (SBOM), run dependency scanners, patch on a schedule, remove unused packages.'),
+  O('A07', 'Identification and Authentication Failures', 'Weak login and session handling.', 'The app mishandles who you are.', 'Weak passwords allowed, no brute-force limits, session IDs in URLs, no MFA.', 'Support MFA, rate-limit logins, rotate session IDs, check passwords against breach lists.'),
+  O('A08', 'Software and Data Integrity Failures', 'Trusting code or data without verification.', 'Updates, plugins or pipelines are not verified.', 'A tampered dependency or build step ships malware. Insecure deserialization runs attacker data.', 'Verify signatures and hashes, pin dependencies, protect the CI/CD pipeline, avoid deserializing untrusted data.'),
+  O('A09', 'Security Logging and Monitoring Failures', 'Attacks go unnoticed.', 'Missing logs, or logs no one reads.', 'A brute-force run lasts weeks because failed logins were never logged or alerted on.', 'Log logins and access failures, centralize logs, alert on patterns, rehearse incident response.'),
+  O('A10', 'Server-Side Request Forgery', 'The server is tricked into making requests.', 'The app fetches a URL the user supplies.', 'An attacker points it at internal services or cloud metadata and reads credentials.', 'Allow-list destinations, block private and metadata IP ranges, do not follow redirects blindly, segment the network.'),
+
+  H('Use a password manager', 'One strong, unique password per site.', 'Let a manager generate and store a different password for every account.', 'Credential stuffing: a breach at one site unlocking your accounts elsewhere.', 'Pick a reputable manager, set a long master passphrase, and move email, banking and work accounts first.'),
+  H('Turn on MFA', 'A second proof besides the password.', 'Prefer passkeys or security keys, then authenticator apps. SMS is better than nothing.', 'A stolen or guessed password being enough on its own.', 'Start with email, then money, then everything else. Store recovery codes offline.'),
+  H('Patch promptly', 'Install updates quickly.', 'Keep the OS, browser, apps and devices on automatic updates.', 'Exploitation of known flaws, which is how most attacks work.', 'Turn on auto-update, reboot when asked, and uninstall what you no longer use.'),
+  H('Use least privilege', 'Only the access that is needed.', 'Give accounts, apps and services the minimum permissions for the job.', 'One compromised account becoming a full compromise.', 'Do daily work without an admin account, give services their own accounts, review access regularly.'),
+  H('Back up with 3-2-1', 'Three copies, two media, one offsite.', 'Keep your data in three places on two kinds of storage, with one copy offline or remote.', 'Ransomware, hardware failure and accidental deletion becoming permanent.', 'Automate it and do a test restore. An untested backup is a guess.'),
+  H('Verify downloads', 'Check what you install.', 'Compare the SHA-256 of a download with the value the publisher lists, and verify signatures when offered.', 'Tampered or trojanized installers.', 'Use the Hash tool above and compare against a hash from the official site.'),
+  H('Slow down on phishing', 'Urgency is the tell.', 'Check the sender domain and where a link really goes before acting.', 'Handing credentials or access to someone pretending to be trusted.', 'Do not click unexpected links. Type the address or use a bookmark. Report suspicious mail.'),
+  H('Encrypt your devices', 'Protect data if a device is lost.', 'Turn on full-disk encryption (BitLocker, FileVault, LUKS) and a screen lock.', 'Exposed data from a stolen laptop or phone.', 'Enable it in settings and keep the recovery key somewhere safe and separate.'),
+  H('Expose less', 'Fewer open doors.', 'Close unused ports, turn off unused services, default-deny at the firewall.', 'A larger attack surface than you can watch.', 'Scan your own systems regularly and keep a list of what must be reachable.'),
+  H('Read your logs', 'Look before something breaks.', 'Review authentication and access logs for odd activity.', 'Failed attacks passing unnoticed until one succeeds.', 'Weekly, check for failed-login bursts, new accounts and unusual hours. The Auth log tool above can help.')
+].map((it, i) => Object.assign(it, { id: i }));
+
+function initCheatSheet() {
+  const grid = $('#cs-grid'), empty = $('#cs-empty'), pop = $('#pop'), body = $('#pop-body'), scrim = $('#scrim');
+  const S = { cat: 'all', q: '', sheet: false, last: null };
+  function fill(it) {
+    body.replaceChildren();
+    const lab = LABELS[it.cat];
+    body.append(
+      el('div', { class: 'eyebrow' }, [CAT_NAME[it.cat], it.proto].filter(Boolean).join(' · ')),
+      el('h3', null, el('span', it.cat === 'ports' ? { class: 'mono' } : null, it.title), it.sub && ' ', it.sub && el('span', { class: 'sub' }, it.sub)),
+      el('p', { class: 'short' }, it.short),
+      el('h4', null, lab[0]), el('p', { class: 't' }, it.what),
+      el('h4', null, lab[1]), el('p', { class: 't' }, it.risk),
+      el('h4', null, lab[2]), el('p', { class: 't' }, it.defend));
+  }
+  function place(card) {
+    const r = card.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    let left = r.right + 12, below = false;
+    if (left + w > vw - 12) left = r.left - w - 12;
+    if (left < 12) { below = true; left = Math.min(Math.max(12, r.left), vw - w - 12); }
+    let top = below ? r.bottom + 10 : r.top;
+    if (top + h > vh - 12) top = below && r.top - h - 10 > 12 ? r.top - h - 10 : Math.max(12, vh - h - 12);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+  function hover(card, it) { if (S.sheet) return; fill(it); pop.setAttribute('aria-hidden', 'false'); place(card); pop.classList.add('show'); }
+  function unhover() { if (S.sheet) return; pop.classList.remove('show'); pop.setAttribute('aria-hidden', 'true'); }
+  function openSheet(card, it) {
+    fill(it); S.sheet = true; S.last = card;
+    pop.style.left = pop.style.top = ''; pop.classList.add('sheet', 'show'); scrim.classList.add('show');
+    pop.setAttribute('aria-hidden', 'false'); pop.setAttribute('aria-modal', 'true'); $('.pop-close').focus();
+  }
+  function closeSheet() {
+    if (!S.sheet) { unhover(); return; }
+    S.sheet = false; pop.classList.remove('sheet', 'show'); scrim.classList.remove('show');
+    pop.setAttribute('aria-hidden', 'true'); pop.removeAttribute('aria-modal');
+    if (S.last) { S.restoring = true; S.last.focus({ preventScroll: true }); S.restoring = false; }
+  }
+  $('.pop-close').addEventListener('click', closeSheet);
+  scrim.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  window.addEventListener('scroll', () => { if (!S.sheet) unhover(); }, { passive: true });
+
+  function render() {
+    unhover();
+    grid.replaceChildren();
+    const q = S.q.trim().toLowerCase();
+    const list = ITEMS.filter(it => (S.cat === 'all' || it.cat === S.cat) && (!q || [it.title, it.sub, it.short, it.what, it.risk, it.defend, it.proto || ''].join(' ').toLowerCase().includes(q)));
+    list.forEach(it => {
+      const card = el('button', { class: 'cs-card', type: 'button', 'aria-haspopup': 'dialog' },
+        el('span', { class: 'cat' }, [CAT_NAME[it.cat], it.proto].filter(Boolean).join(' · ')),
+        el('h3', it.cat === 'ports' ? { class: 'm' } : null, it.title, it.sub && el('span', { class: 'sub' }, it.sub)),
+        el('p', null, it.short));
+      card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(card, it); });
+      card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') unhover(); });
+      card.addEventListener('focus', () => { if (!S.restoring && card.matches(':focus-visible')) hover(card, it); });
+      card.addEventListener('blur', unhover);
+      card.addEventListener('click', e => { if (e.pointerType === 'mouse') hover(card, it); else openSheet(card, it); });
+      grid.append(card);
+    });
+    empty.hidden = list.length > 0;
+  }
+  initSeg($('#cs-filter'), 'cat', v => { S.cat = v; render(); });
+  $('#cs-search').addEventListener('input', e => { S.q = e.target.value; render(); });
+  render();
+}
+
+/* ---------- footer + boot ---------- */
+function initFooter() {
+  $('#yr').textContent = new Date().getFullYear();
+  wireCopy($('#mail-copy'), () => 'parijat.guha3c@gmail.com');
+}
+function checkLogo() {
+  const img = $('.logo');
+  if (img.complete && img.naturalWidth === 0) { img.hidden = true; img.nextElementSibling.hidden = false; }
+}
+
+initPassword(); initEncoder(); initHash(); initAudit(); initCheatSheet(); initFooter(); checkLogo();
+})();
+</script>
+</body>
+</html>
