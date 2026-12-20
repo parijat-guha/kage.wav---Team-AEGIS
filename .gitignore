@@ -1,0 +1,16 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE temp files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Logs & local caches
+*.log
+npm-debug.log*
+.cache/
